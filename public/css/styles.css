@@ -586,6 +586,76 @@ input, select, textarea { font-family: inherit; }
 .outcome-no:hover { background: rgba(239,68,68,0.25); }
 
 /* ══════════════════════════════════════════════════════════════════════════════
+   ODDS PICKER (settings modal)
+══════════════════════════════════════════════════════════════════════════════ */
+.odds-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.odds-opt {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-2);
+  background: var(--bg-2);
+  color: var(--text-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.13s;
+  text-align: center;
+}
+.odds-opt:hover { background: var(--bg-4); color: var(--text); }
+.odds-opt.active {
+  background: var(--green-glow);
+  border-color: rgba(0,192,118,0.3);
+  color: var(--green);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   MY BETS TABLE
+══════════════════════════════════════════════════════════════════════════════ */
+.bets-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.bet-row {
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 1rem;
+}
+.bet-market { font-weight: 600; font-size: 0.88rem; }
+.bet-meta   { font-size: 0.73rem; color: var(--text-3); margin-top: 0.2rem; }
+.bet-position {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.625rem;
+  border-radius: 6px;
+  border: 1px solid;
+  text-align: center;
+  min-width: 44px;
+}
+.bet-pos-yes { background: var(--blue-dim);  color: #60a5fa; border-color: rgba(59,130,246,0.25); }
+.bet-pos-no  { background: var(--red-dim);   color: #f87171; border-color: rgba(239,68,68,0.25); }
+.bet-amount  { font-size: 0.82rem; color: var(--text-2); text-align: right; white-space: nowrap; }
+.bet-result  { font-size: 0.75rem; font-weight: 700; text-align: right; white-space: nowrap; }
+.result-win  { color: var(--green); }
+.result-loss { color: var(--red); }
+.result-open { color: var(--text-3); }
+
+@media (max-width: 600px) {
+  .bet-row { grid-template-columns: 1fr auto; }
+  .bet-amount, .bet-result { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
    RESPONSIVE
 ══════════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 900px) {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PredictIt — Admin</title>
+  <title>North Shore Trading — Admin</title>
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body class="page-body">
@@ -11,12 +11,12 @@
   <!-- Navbar -->
   <nav class="navbar">
     <span class="nav-logo">
-      Predict<span class="logo-accent">It</span>
-      <span style="font-size:0.65rem;font-weight:600;color:var(--text-3);letter-spacing:0.08em;margin-left:0.5rem;vertical-align:middle;">ADMIN</span>
+      North Shore <span class="logo-accent">Trading</span>
+      <span style="font-size:0.65rem;font-weight:600;color:var(--yellow);letter-spacing:0.08em;margin-left:0.6rem;vertical-align:middle;opacity:0.85;">ADMIN</span>
     </span>
     <div class="nav-right">
-      <a href="/dashboard.html" class="btn btn-secondary" style="padding:0.35rem 0.8rem;font-size:0.8rem;">View Site</a>
-      <button class="btn btn-secondary" style="padding:0.35rem 0.8rem;font-size:0.8rem;" id="logout-btn">Sign out</button>
+      <a href="/dashboard.html" class="btn btn-secondary btn-sm">View Site</a>
+      <button class="btn btn-secondary btn-sm" id="logout-btn">Sign out</button>
     </div>
   </nav>
 
@@ -31,6 +31,9 @@
       <button class="sidebar-btn" data-sec="users">
         <span class="sidebar-icon">👥</span> Users
       </button>
+      <button class="sidebar-btn" data-sec="profit">
+        <span class="sidebar-icon">💰</span> Profit
+      </button>
     </aside>
 
     <!-- Main -->
@@ -43,11 +46,9 @@
         <!-- Create -->
         <div class="panel">
           <div class="panel-title">Create New Market</div>
-          <div class="form-row">
-            <div class="form-group" style="grid-column:1/-1;">
-              <label>Title</label>
-              <input type="text" id="mk-title" placeholder="Will X happen?">
-            </div>
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="mk-title" placeholder="Will X happen?">
           </div>
           <div class="form-group">
             <label>Description <span style="color:var(--text-3);font-weight:400;">(optional)</span></label>
@@ -107,6 +108,33 @@
         <div class="panel">
           <div class="panel-title">All Users</div>
           <div id="users-table"><p style="color:var(--text-3);font-size:0.85rem;">Loading…</p></div>
+        </div>
+      </div>
+
+      <!-- ── Profit ────────────────────────────────────────────── -->
+      <div class="admin-section" id="sec-profit">
+        <div class="page-title">Profit &amp; Fees</div>
+
+        <!-- Summary cards -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.375rem;">
+          <div class="panel" style="margin-bottom:0;">
+            <div style="font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.5rem;">Total Fees Collected</div>
+            <div id="profit-total" style="font-size:1.75rem;font-weight:800;color:var(--green);">—</div>
+          </div>
+          <div class="panel" style="margin-bottom:0;">
+            <div style="font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.5rem;">Total Trades</div>
+            <div id="profit-trades" style="font-size:1.75rem;font-weight:800;color:var(--text);">—</div>
+          </div>
+          <div class="panel" style="margin-bottom:0;">
+            <div style="font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.5rem;">Fee Rate</div>
+            <div style="font-size:1.75rem;font-weight:800;color:var(--yellow);">5%</div>
+          </div>
+        </div>
+
+        <!-- Recent trades -->
+        <div class="panel">
+          <div class="panel-title">Recent Trades &amp; Fees (last 100)</div>
+          <div id="profit-table"><p style="color:var(--text-3);font-size:0.85rem;">Loading…</p></div>
         </div>
       </div>
 
@@ -176,7 +204,7 @@
       </div>
       <div class="form-group">
         <label>Credits ($)</label>
-        <input type="number" id="eu-credits" min="0" step="1">
+        <input type="number" id="eu-credits" min="0" step="0.01">
       </div>
       <div class="form-group">
         <label>New Password <span style="color:var(--text-3);font-weight:400;">(leave blank to keep current)</span></label>

@@ -3,32 +3,134 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PredictIt — Sign In</title>
+  <title>North Shore Trading — Sign In</title>
   <link rel="stylesheet" href="/css/styles.css">
   <style>
-    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .login-wrap {
+      width: 100%;
+      max-width: 820px;
+      margin: 1rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .login-wrap { grid-template-columns: 1fr; max-width: 400px; }
+    }
+
+    .login-panel {
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+    }
+    .login-panel.admin-panel {
+      border-color: rgba(245,158,11,0.25);
+      background: linear-gradient(160deg, rgba(245,158,11,0.04) 0%, var(--bg-3) 60%);
+    }
+
+    .panel-header { text-align: center; margin-bottom: 1.75rem; }
+    .panel-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .panel-title { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .panel-sub   { font-size: 0.78rem; color: var(--text-3); margin-top: 0.2rem; }
+
+    .admin-panel .btn-primary {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #000;
+    }
+    .admin-panel .btn-primary:hover { background: #fbbf24; border-color: #fbbf24; }
+    .admin-panel .form-group input:focus { border-color: var(--yellow); }
+
+    .site-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .site-logo-text {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text);
+    }
+    .site-tagline {
+      font-size: 0.82rem;
+      color: var(--text-3);
+      margin-top: 0.3rem;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 1rem 0;
+      font-size: 0.68rem;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
   </style>
 </head>
-<body class="auth-body">
-  <div class="auth-card">
-    <div class="auth-logo">
-      <span class="logo-text">Predict<span class="logo-accent">It</span></span>
+<body class="auth-body" style="flex-direction:column; gap:0;">
+
+  <div class="site-header">
+    <div class="site-logo-text">North Shore <span class="logo-accent">Trading</span></div>
+    <div class="site-tagline">Sign in to access the markets</div>
+  </div>
+
+  <div class="login-wrap">
+
+    <!-- User Login -->
+    <div class="login-panel">
+      <div class="panel-header">
+        <div class="panel-icon">📊</div>
+        <div class="panel-title">User Login</div>
+        <div class="panel-sub">Access the markets and place trades</div>
+      </div>
+
+      <div id="user-msg"></div>
+
+      <form id="user-form" autocomplete="on">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="u-username" placeholder="Your username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="u-password" placeholder="Your password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="u-submit">Sign In</button>
+      </form>
     </div>
-    <p class="auth-tagline">Sign in to access the markets</p>
 
-    <div id="msg" class="hidden"></div>
+    <!-- Admin Login -->
+    <div class="login-panel admin-panel">
+      <div class="panel-header">
+        <div class="panel-icon">⚙️</div>
+        <div class="panel-title">Admin Portal</div>
+        <div class="panel-sub">Market management &amp; administration</div>
+      </div>
 
-    <form id="login-form" autocomplete="on">
-      <div class="form-group">
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" placeholder="Your username" required autocomplete="username">
-      </div>
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" placeholder="Your password" required autocomplete="current-password">
-      </div>
-      <button type="submit" class="btn btn-primary btn-full" id="submit-btn">Sign In</button>
-    </form>
+      <div id="admin-msg"></div>
+
+      <form id="admin-form" autocomplete="on">
+        <div class="form-group">
+          <label>Admin Username</label>
+          <input type="text" id="a-username" placeholder="Admin username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="a-password" placeholder="Admin password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="a-submit">Admin Sign In</button>
+      </form>
+    </div>
+
   </div>
 
   <script>
@@ -37,42 +139,55 @@
       if (u) window.location.href = u.is_admin ? '/admin.html' : '/dashboard.html';
     }).catch(() => {});
 
-    const form  = document.getElementById('login-form');
-    const msg   = document.getElementById('msg');
-    const btn   = document.getElementById('submit-btn');
-
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      btn.disabled = true;
-      btn.textContent = 'Signing in…';
-      msg.className = 'hidden';
+    async function doLogin(username, password, portal, msgId, btnEl) {
+      btnEl.disabled = true;
+      const origText = btnEl.textContent;
+      btnEl.textContent = 'Signing in…';
+      document.getElementById(msgId).innerHTML = '';
 
       try {
         const res  = await fetch('/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: document.getElementById('username').value.trim(),
-            password: document.getElementById('password').value
-          })
+          body: JSON.stringify({ username: username.trim(), password, portal })
         });
         const data = await res.json();
         if (res.ok) {
           window.location.href = data.isAdmin ? '/admin.html' : '/dashboard.html';
         } else {
-          showMsg(data.error || 'Login failed', 'error');
+          showMsg(msgId, data.error || 'Login failed', 'error');
         }
       } catch {
-        showMsg('Connection error — is the server running?', 'error');
+        showMsg(msgId, 'Connection error — is the server running?', 'error');
       }
 
-      btn.disabled = false;
-      btn.textContent = 'Sign In';
+      btnEl.disabled = false;
+      btnEl.textContent = origText;
+    }
+
+    document.getElementById('user-form').addEventListener('submit', e => {
+      e.preventDefault();
+      doLogin(
+        document.getElementById('u-username').value,
+        document.getElementById('u-password').value,
+        'user', 'user-msg',
+        document.getElementById('u-submit')
+      );
     });
 
-    function showMsg(text, type) {
-      msg.textContent = text;
-      msg.className = `alert alert-${type}`;
+    document.getElementById('admin-form').addEventListener('submit', e => {
+      e.preventDefault();
+      doLogin(
+        document.getElementById('a-username').value,
+        document.getElementById('a-password').value,
+        'admin', 'admin-msg',
+        document.getElementById('a-submit')
+      );
+    });
+
+    function showMsg(containerId, text, type) {
+      document.getElementById(containerId).innerHTML =
+        `<div class="alert alert-${type}" style="margin-bottom:1rem;">${text}</div>`;
     }
   </script>
 </body>

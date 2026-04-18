@@ -23,7 +23,9 @@ document.querySelectorAll('.sidebar-btn').forEach(btn => {
     document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById(`sec-${btn.dataset.sec}`).classList.add('active');
+    const sec = document.getElementById(`sec-${btn.dataset.sec}`);
+    sec.classList.add('active');
+    if (btn.dataset.sec === 'profit') loadProfit();
   });
 });
 
@@ -66,7 +68,7 @@ function renderMarketsTable() {
       </thead>
       <tbody>
         ${allMarkets.map(m => {
-          const dotCls = { open:'dot-open', closed:'dot-closed', settled:'dot-settled' }[m.status] || '';
+          const dotCls    = { open:'dot-open', closed:'dot-closed', settled:'dot-settled' }[m.status] || '';
           const statusStr = m.status.charAt(0).toUpperCase() + m.status.slice(1)
                           + (m.result ? ` (${m.result.toUpperCase()})` : '');
           return `
@@ -159,7 +161,7 @@ document.getElementById('em-save').onclick = async () => {
 function openSettle(id) {
   const m = allMarkets.find(x => x.id === id);
   if (!m) return;
-  document.getElementById('settle-id').value            = id;
+  document.getElementById('settle-id').value             = id;
   document.getElementById('settle-mkt-name').textContent = m.title;
   openModal('settle-modal');
 }
@@ -304,6 +306,57 @@ async function deleteUser(id) {
   if (!confirm(`Delete user "${u.username}"? This cannot be undone.`)) return;
   await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
   loadUsers();
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   PROFIT
+══════════════════════════════════════════════════════════════════════════════ */
+async function loadProfit() {
+  const r    = await fetch('/api/admin/profit');
+  const data = await r.json();
+
+  document.getElementById('profit-total').textContent  = `$${parseFloat(data.total_fees || 0).toFixed(2)}`;
+  document.getElementById('profit-trades').textContent = data.trade_count || 0;
+
+  const el = document.getElementById('profit-table');
+  if (!data.recent.length) {
+    el.innerHTML = '<p style="color:var(--text-3);font-size:0.85rem;">No trades yet.</p>';
+    return;
+  }
+
+  el.innerHTML = `
+    <div style="overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>User</th>
+          <th>Market</th>
+          <th>Position</th>
+          <th>Shares</th>
+          <th>Price</th>
+          <th>Fee Collected</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${data.recent.map(t => `
+          <tr>
+            <td style="color:var(--text-3);font-size:0.78rem;white-space:nowrap;">${new Date(t.created_at).toLocaleDateString()}</td>
+            <td style="font-weight:600;">${esc(t.username)}</td>
+            <td style="max-width:200px;">${esc(t.title)}</td>
+            <td>
+              <span class="badge ${t.position === 'yes' ? 'badge-open' : 'badge-settled'}">
+                ${t.position.toUpperCase()}
+              </span>
+            </td>
+            <td>${t.shares}</td>
+            <td style="color:var(--text-2);">${t.price}¢</td>
+            <td style="font-weight:700;color:var(--yellow);">$${parseFloat(t.fee || 0).toFixed(4)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    </div>`;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════

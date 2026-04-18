@@ -44,7 +44,7 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(session({
-  secret: 'pm-secret-change-in-prod',
+  secret: 'nst-secret-change-in-prod',
   resave: false,
   saveUninitialized: false,
   cookie: { maxAge: 24 * 60 * 60 * 1000 }
@@ -63,12 +63,18 @@ function requireAdmin(req, res, next) {
 
 // ── Auth routes ────────────────────────────────────────────────────────────────
 app.post('/api/login', (req, res) => {
-  const { username, password } = req.body;
+  const { username, password, portal } = req.body;
   if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
 
   const user = dbGet('SELECT * FROM users WHERE username = ?', [username]);
   if (!user || !bcrypt.compareSync(password, user.password_hash))
     return res.status(401).json({ error: 'Invalid username or password' });
+
+  // Portal enforcement: admin portal requires admin account, user portal blocks admins
+  if (portal === 'admin' && user.is_admin !== 1)
+    return res.status(403).json({ error: 'This account does not have admin access' });
+  if (portal === 'user' && user.is_admin === 1)
+    return res.status(403).json({ error: 'Admin accounts must use the Admin portal' });
 
   req.session.userId   = user.id;
   req.session.username = user.username;
@@ -130,7 +136,7 @@ app.patch('/api/markets/:id', requireAdmin, (req, res) => {
     sets.push('result = ?', 'status = ?', 'settled_at = ?');
     vals.push(result, 'settled', new Date().toISOString());
 
-    // Pay out winners — $1.00 per share
+    // Pay out winners — $1.00 per winning share
     const winners = dbAll(
       'SELECT * FROM trades WHERE market_id = ? AND position = ?',
       [req.params.id, result]
@@ -157,6 +163,8 @@ app.delete('/api/markets/:id', requireAdmin, (req, res) => {
 });
 
 // ── Trade routes ───────────────────────────────────────────────────────────────
+const FEE_RATE = 0.05; // 5% platform fee
+
 app.post('/api/trades', requireAuth, (req, res) => {
   const { market_id, position, shares } = req.body;
   if (!market_id || !position || !shares || shares < 1)
@@ -167,18 +175,40 @@ app.post('/api/trades', requireAuth, (req, res) => {
 
   const price = position === 'yes' ? market.yes_price : market.no_price;
   const cost  = shares * price / 100;
+  const fee   = parseFloat((cost * FEE_RATE).toFixed(4));
+  const total = cost + fee;
 
   const user = dbGet('SELECT * FROM users WHERE id = ?', [req.session.userId]);
-  if (user.credits < cost) return res.status(400).json({ error: 'Insufficient credits' });
+  if (user.credits < total) return res.status(400).json({ error: 'Insufficient credits (including 5% fee)' });
 
+  // Deduct from user
+  db.run('UPDATE users SET credits = credits - ? WHERE id = ?', [total, req.session.userId]);
+
+  // Send fee to admin
+  const admin = dbGet('SELECT id FROM users WHERE is_admin = 1 LIMIT 1', []);
+  if (admin) {
+    db.run('UPDATE users SET credits = credits + ? WHERE id = ?', [fee, admin.id]);
+  }
+
+  // Record trade with fee
   db.run(
-    'INSERT INTO trades (user_id, market_id, position, shares, price) VALUES (?, ?, ?, ?, ?)',
-    [req.session.userId, market_id, position, shares, price]
+    'INSERT INTO trades (user_id, market_id, position, shares, price, fee) VALUES (?, ?, ?, ?, ?, ?)',
+    [req.session.userId, market_id, position, shares, price, fee]
   );
-  db.run('UPDATE users SET credits = credits - ? WHERE id = ?', [cost, req.session.userId]);
   saveDb();
 
-  res.json({ success: true, cost: cost.toFixed(2) });
+  res.json({ success: true, cost: cost.toFixed(2), fee: fee.toFixed(2), total: total.toFixed(2) });
+});
+
+app.get('/api/trades/mine', requireAuth, (req, res) => {
+  const trades = dbAll(`
+    SELECT t.*, m.title, m.status AS market_status, m.result, m.category, m.yes_price, m.no_price
+    FROM trades t
+    JOIN markets m ON t.market_id = m.id
+    WHERE t.user_id = ?
+    ORDER BY t.created_at DESC
+  `, [req.session.userId]);
+  res.json(trades);
 });
 
 // ── Admin user routes ──────────────────────────────────────────────────────────
@@ -210,7 +240,7 @@ app.patch('/api/admin/users/:id', requireAdmin, (req, res) => {
     if (taken) return res.status(400).json({ error: 'Username already taken' });
     sets.push('username = ?'); vals.push(username.trim());
   }
-  if (credits  !== undefined) { sets.push('credits = ?');      vals.push(parseFloat(credits)); }
+  if (credits  !== undefined) { sets.push('credits = ?');       vals.push(parseFloat(credits)); }
   if (password)               { sets.push('password_hash = ?'); vals.push(bcrypt.hashSync(password, 10)); }
 
   if (sets.length) {
@@ -223,12 +253,27 @@ app.patch('/api/admin/users/:id', requireAdmin, (req, res) => {
 
 app.delete('/api/admin/users/:id', requireAdmin, (req, res) => {
   const target = dbGet('SELECT * FROM users WHERE id = ?', [req.params.id]);
-  if (!target)          return res.status(404).json({ error: 'User not found' });
-  if (target.is_admin)  return res.status(400).json({ error: 'Cannot delete an admin account' });
+  if (!target)         return res.status(404).json({ error: 'User not found' });
+  if (target.is_admin) return res.status(400).json({ error: 'Cannot delete an admin account' });
   db.run('DELETE FROM trades WHERE user_id = ?', [req.params.id]);
   db.run('DELETE FROM users  WHERE id = ?',      [req.params.id]);
   saveDb();
   res.json({ success: true });
+});
+
+// ── Admin profit routes ────────────────────────────────────────────────────────
+app.get('/api/admin/profit', requireAdmin, (req, res) => {
+  const totals = dbGet('SELECT SUM(fee) AS total_fees, COUNT(*) AS trade_count FROM trades', []);
+  const recent = dbAll(`
+    SELECT t.id, t.fee, t.shares, t.price, t.position, t.created_at,
+           u.username, m.title, m.category
+    FROM trades t
+    JOIN users   u ON t.user_id   = u.id
+    JOIN markets m ON t.market_id = m.id
+    ORDER BY t.created_at DESC
+    LIMIT 100
+  `, []);
+  res.json({ total_fees: totals?.total_fees || 0, trade_count: totals?.trade_count || 0, recent });
 });
 
 // ── Database init & server start ──────────────────────────────────────────────
@@ -270,9 +315,14 @@ async function start() {
       position      TEXT    NOT NULL,
       shares        INTEGER NOT NULL,
       price         INTEGER NOT NULL,
+      fee           REAL    DEFAULT 0,
       created_at    TEXT    DEFAULT (datetime('now'))
     );
   `);
+
+  // Migrate: add fee column if it doesn't exist yet (for existing databases)
+  try { db.run('ALTER TABLE trades ADD COLUMN fee REAL DEFAULT 0'); } catch {}
+
   saveDb();
 
   // Create default admin on first run
@@ -288,7 +338,7 @@ async function start() {
 
   const PORT = process.env.PORT || 3000;
   app.listen(PORT, () => {
-    console.log(`\n🚀  PredictIt running at  http://localhost:${PORT}`);
+    console.log(`\n🚀  North Shore Trading running at  http://localhost:${PORT}`);
     console.log(`    Login page  →  http://localhost:${PORT}/`);
     console.log(`    Admin panel →  http://localhost:${PORT}/admin.html\n`);
   });

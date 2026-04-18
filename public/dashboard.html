@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PredictIt — Markets</title>
+  <title>North Shore Trading — Markets</title>
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body class="page-body">
 
   <!-- Navbar -->
   <nav class="navbar">
-    <span class="nav-logo">Predict<span class="logo-accent">It</span></span>
+    <span class="nav-logo">North Shore <span class="logo-accent">Trading</span></span>
     <div class="nav-right">
       <div class="credits-pill">
         <span class="credits-label">Credits</span>
         <span class="credits-value" id="credits-val">—</span>
       </div>
       <span class="nav-username" id="nav-user"></span>
-      <button class="btn btn-secondary" style="padding:0.35rem 0.8rem;font-size:0.8rem;" id="logout-btn">Sign out</button>
+      <button class="btn btn-secondary btn-sm" id="settings-btn" title="Settings">⚙️ Settings</button>
+      <button class="btn btn-secondary btn-sm" id="logout-btn">Sign out</button>
     </div>
   </nav>
 
@@ -30,33 +31,46 @@
       <button class="cat-tab" data-cat="sports">Sports</button>
       <button class="cat-tab" data-cat="school">School</button>
       <button class="cat-tab" data-cat="mention">Mention Market</button>
+      <button class="cat-tab" data-cat="mybets">My Bets</button>
     </div>
 
-    <!-- Sports -->
-    <div class="mkt-section" id="sec-sports">
-      <div class="section-head">
-        <span class="section-name">Sports</span>
-        <span class="section-desc">Bet on sporting events and outcomes</span>
+    <!-- Markets sections -->
+    <div id="markets-view">
+      <!-- Sports -->
+      <div class="mkt-section" id="sec-sports">
+        <div class="section-head">
+          <span class="section-name">⚽ Sports</span>
+          <span class="section-desc">Bet on sporting events and outcomes</span>
+        </div>
+        <div class="mkt-grid" id="grid-sports"></div>
       </div>
-      <div class="mkt-grid" id="grid-sports"></div>
+
+      <!-- School -->
+      <div class="mkt-section" id="sec-school">
+        <div class="section-head">
+          <span class="section-name">🎓 School</span>
+          <span class="section-desc">Markets on school-related events</span>
+        </div>
+        <div class="mkt-grid" id="grid-school"></div>
+      </div>
+
+      <!-- Mention Market -->
+      <div class="mkt-section" id="sec-mention">
+        <div class="section-head">
+          <span class="section-name">💬 Mention Market</span>
+          <span class="section-desc">Who's getting talked about?</span>
+        </div>
+        <div class="mkt-grid" id="grid-mention"></div>
+      </div>
     </div>
 
-    <!-- School -->
-    <div class="mkt-section" id="sec-school">
-      <div class="section-head">
-        <span class="section-name">School</span>
-        <span class="section-desc">Markets on school-related events</span>
+    <!-- My Bets section -->
+    <div id="mybets-view" class="hidden">
+      <div class="section-head" style="margin-bottom:1.25rem;">
+        <span class="section-name">🎯 My Active Bets</span>
+        <span class="section-desc">All your current positions</span>
       </div>
-      <div class="mkt-grid" id="grid-school"></div>
-    </div>
-
-    <!-- Mention Market -->
-    <div class="mkt-section" id="sec-mention">
-      <div class="section-head">
-        <span class="section-name">Mention Market</span>
-        <span class="section-desc">Who's getting talked about?</span>
-      </div>
-      <div class="mkt-grid" id="grid-mention"></div>
+      <div id="bets-content"></div>
     </div>
 
   </div>
@@ -67,18 +81,20 @@
       <h3 class="modal-title" id="tm-title"></h3>
       <p id="tm-desc" style="font-size:0.82rem;color:var(--text-2);margin-bottom:1.125rem;line-height:1.55;"></p>
 
-      <div class="trade-pick" id="tm-pick">
-        <button class="price-btn price-yes selected" id="tm-yes" onclick="setPos('yes')">YES —¢</button>
-        <button class="price-btn price-no"            id="tm-no"  onclick="setPos('no')">NO —¢</button>
+      <div class="trade-pick">
+        <button class="price-btn price-yes selected" id="tm-yes" onclick="setPos('yes')">YES</button>
+        <button class="price-btn price-no"            id="tm-no"  onclick="setPos('no')">NO</button>
       </div>
 
-      <div class="form-group">
+      <div class="form-group" style="margin-top:1rem;">
         <label>Shares</label>
         <input type="number" id="tm-shares" value="10" min="1" oninput="refreshSummary()">
       </div>
 
       <div class="trade-summary">
         <div class="trade-row"><span class="label">Price per share</span><span class="value" id="tm-price">—</span></div>
+        <div class="trade-row"><span class="label">Subtotal</span><span class="value" id="tm-subtotal">—</span></div>
+        <div class="trade-row"><span class="label">Platform fee (5%)</span><span class="value" id="tm-fee" style="color:var(--yellow);">—</span></div>
         <div class="trade-row"><span class="label">Your credits</span><span class="value" id="tm-balance">—</span></div>
         <div class="trade-row total"><span class="label">Total cost</span><span class="value" id="tm-total">—</span></div>
       </div>
@@ -88,6 +104,35 @@
       <div class="modal-feet">
         <button class="btn btn-secondary" id="tm-cancel">Cancel</button>
         <button class="btn btn-primary"   id="tm-confirm">Place Trade</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-bg hidden" id="settings-modal">
+    <div class="modal" style="max-width:360px;">
+      <h3 class="modal-title">⚙️ Settings</h3>
+
+      <div class="form-group">
+        <label>Odds Display Format</label>
+        <div class="odds-picker" id="odds-picker">
+          <button class="odds-opt active" data-fmt="cents">Cents (¢)</button>
+          <button class="odds-opt" data-fmt="pct">Percentage (%)</button>
+          <button class="odds-opt" data-fmt="decimal">Decimal</button>
+          <button class="odds-opt" data-fmt="american">American (+/-)</button>
+        </div>
+      </div>
+
+      <div style="background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);padding:0.875rem;margin-top:0.25rem;">
+        <div style="font-size:0.75rem;color:var(--text-3);margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Preview (50¢ event)</div>
+        <div style="display:flex;gap:0.5rem;">
+          <span class="price-btn price-yes" style="cursor:default;padding:0.4rem 0.75rem;font-size:0.8rem;" id="preview-yes">YES 50¢</span>
+          <span class="price-btn price-no"  style="cursor:default;padding:0.4rem 0.75rem;font-size:0.8rem;" id="preview-no">NO 50¢</span>
+        </div>
+      </div>
+
+      <div class="modal-feet">
+        <button class="btn btn-primary btn-full" onclick="closeModal('settings-modal')">Done</button>
       </div>
     </div>
   </div>
