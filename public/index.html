@@ -18,7 +18,6 @@
     @media (max-width: 640px) {
       .login-wrap { grid-template-columns: 1fr; max-width: 400px; }
     }
-
     .login-panel {
       background: var(--bg-3);
       border: 1px solid var(--border);
@@ -29,51 +28,17 @@
       border-color: rgba(245,158,11,0.25);
       background: linear-gradient(160deg, rgba(245,158,11,0.04) 0%, var(--bg-3) 60%);
     }
-
     .panel-header { text-align: center; margin-bottom: 1.75rem; }
-    .panel-icon { font-size: 2rem; margin-bottom: 0.5rem; }
     .panel-title { font-size: 1rem; font-weight: 700; color: var(--text); }
     .panel-sub   { font-size: 0.78rem; color: var(--text-3); margin-top: 0.2rem; }
-
     .admin-panel .btn-primary {
-      background: var(--yellow);
-      border-color: var(--yellow);
-      color: #000;
+      background: var(--yellow); border-color: var(--yellow); color: #000;
     }
     .admin-panel .btn-primary:hover { background: #fbbf24; border-color: #fbbf24; }
     .admin-panel .form-group input:focus { border-color: var(--yellow); }
-
-    .site-header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-    .site-logo-text {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      color: var(--text);
-    }
-    .site-tagline {
-      font-size: 0.82rem;
-      color: var(--text-3);
-      margin-top: 0.3rem;
-    }
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin: 1rem 0;
-      font-size: 0.68rem;
-      color: var(--text-3);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
+    .site-header { text-align: center; margin-bottom: 2rem; }
+    .site-logo-text { font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; color: var(--text); }
+    .site-tagline { font-size: 0.82rem; color: var(--text-3); margin-top: 0.3rem; }
   </style>
 </head>
 <body class="auth-body" style="flex-direction:column; gap:0;">
@@ -88,13 +53,10 @@
     <!-- User Login -->
     <div class="login-panel">
       <div class="panel-header">
-        <div class="panel-icon">📊</div>
         <div class="panel-title">User Login</div>
         <div class="panel-sub">Access the markets and place trades</div>
       </div>
-
       <div id="user-msg"></div>
-
       <form id="user-form" autocomplete="on">
         <div class="form-group">
           <label>Username</label>
@@ -111,13 +73,10 @@
     <!-- Admin Login -->
     <div class="login-panel admin-panel">
       <div class="panel-header">
-        <div class="panel-icon">⚙️</div>
         <div class="panel-title">Admin Portal</div>
         <div class="panel-sub">Market management &amp; administration</div>
       </div>
-
       <div id="admin-msg"></div>
-
       <form id="admin-form" autocomplete="on">
         <div class="form-group">
           <label>Admin Username</label>
@@ -134,17 +93,15 @@
   </div>
 
   <script>
-    // If already logged in, redirect
     fetch('/api/me').then(r => r.ok ? r.json() : null).then(u => {
       if (u) window.location.href = u.is_admin ? '/admin.html' : '/dashboard.html';
     }).catch(() => {});
 
     async function doLogin(username, password, portal, msgId, btnEl) {
       btnEl.disabled = true;
-      const origText = btnEl.textContent;
-      btnEl.textContent = 'Signing in…';
+      const orig = btnEl.textContent;
+      btnEl.textContent = 'Signing in...';
       document.getElementById(msgId).innerHTML = '';
-
       try {
         const res  = await fetch('/api/login', {
           method: 'POST',
@@ -160,33 +117,23 @@
       } catch {
         showMsg(msgId, 'Connection error — is the server running?', 'error');
       }
-
       btnEl.disabled = false;
-      btnEl.textContent = origText;
+      btnEl.textContent = orig;
     }
 
     document.getElementById('user-form').addEventListener('submit', e => {
       e.preventDefault();
-      doLogin(
-        document.getElementById('u-username').value,
-        document.getElementById('u-password').value,
-        'user', 'user-msg',
-        document.getElementById('u-submit')
-      );
+      doLogin(document.getElementById('u-username').value, document.getElementById('u-password').value,
+        'user', 'user-msg', document.getElementById('u-submit'));
     });
-
     document.getElementById('admin-form').addEventListener('submit', e => {
       e.preventDefault();
-      doLogin(
-        document.getElementById('a-username').value,
-        document.getElementById('a-password').value,
-        'admin', 'admin-msg',
-        document.getElementById('a-submit')
-      );
+      doLogin(document.getElementById('a-username').value, document.getElementById('a-password').value,
+        'admin', 'admin-msg', document.getElementById('a-submit'));
     });
 
-    function showMsg(containerId, text, type) {
-      document.getElementById(containerId).innerHTML =
+    function showMsg(id, text, type) {
+      document.getElementById(id).innerHTML =
         `<div class="alert alert-${type}" style="margin-bottom:1rem;">${text}</div>`;
     }
   </script>

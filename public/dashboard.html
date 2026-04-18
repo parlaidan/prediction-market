@@ -17,7 +17,7 @@
         <span class="credits-value" id="credits-val">—</span>
       </div>
       <span class="nav-username" id="nav-user"></span>
-      <button class="btn btn-secondary btn-sm" id="settings-btn" title="Settings">⚙️ Settings</button>
+      <button class="btn btn-secondary btn-sm" id="settings-btn">Settings</button>
       <button class="btn btn-secondary btn-sm" id="logout-btn">Sign out</button>
     </div>
   </nav>
@@ -25,57 +25,53 @@
   <!-- Main -->
   <div class="main-wrap">
 
-    <!-- Category tabs -->
+    <!-- Category tabs (no All Markets) -->
     <div class="cat-tabs">
-      <button class="cat-tab active" data-cat="all">All Markets</button>
-      <button class="cat-tab" data-cat="sports">Sports</button>
+      <button class="cat-tab active" data-cat="sports">Sports</button>
       <button class="cat-tab" data-cat="school">School</button>
       <button class="cat-tab" data-cat="mention">Mention Market</button>
       <button class="cat-tab" data-cat="mybets">My Bets</button>
     </div>
 
-    <!-- Markets sections -->
+    <!-- Markets view -->
     <div id="markets-view">
-      <!-- Sports -->
       <div class="mkt-section" id="sec-sports">
         <div class="section-head">
-          <span class="section-name">⚽ Sports</span>
+          <span class="section-name">Sports</span>
           <span class="section-desc">Bet on sporting events and outcomes</span>
         </div>
         <div class="mkt-grid" id="grid-sports"></div>
       </div>
 
-      <!-- School -->
-      <div class="mkt-section" id="sec-school">
+      <div class="mkt-section hidden" id="sec-school">
         <div class="section-head">
-          <span class="section-name">🎓 School</span>
+          <span class="section-name">School</span>
           <span class="section-desc">Markets on school-related events</span>
         </div>
         <div class="mkt-grid" id="grid-school"></div>
       </div>
 
-      <!-- Mention Market -->
-      <div class="mkt-section" id="sec-mention">
+      <div class="mkt-section hidden" id="sec-mention">
         <div class="section-head">
-          <span class="section-name">💬 Mention Market</span>
+          <span class="section-name">Mention Market</span>
           <span class="section-desc">Who's getting talked about?</span>
         </div>
         <div class="mkt-grid" id="grid-mention"></div>
       </div>
     </div>
 
-    <!-- My Bets section -->
+    <!-- My Bets view -->
     <div id="mybets-view" class="hidden">
       <div class="section-head" style="margin-bottom:1.25rem;">
-        <span class="section-name">🎯 My Active Bets</span>
-        <span class="section-desc">All your current positions</span>
+        <span class="section-name">My Bets</span>
+        <span class="section-desc">Your open orders and trade history</span>
       </div>
       <div id="bets-content"></div>
     </div>
 
   </div>
 
-  <!-- Trade Modal -->
+  <!-- Order Modal -->
   <div class="modal-bg hidden" id="trade-modal">
     <div class="modal">
       <h3 class="modal-title" id="tm-title"></h3>
@@ -86,24 +82,34 @@
         <button class="price-btn price-no"            id="tm-no"  onclick="setPos('no')">NO</button>
       </div>
 
-      <div class="form-group" style="margin-top:1rem;">
-        <label>Shares</label>
-        <input type="number" id="tm-shares" value="10" min="1" oninput="refreshSummary()">
+      <div class="form-row" style="margin-top:1rem;">
+        <div class="form-group">
+          <label>Limit Price (1–99¢)</label>
+          <input type="number" id="tm-price-input" min="1" max="99" oninput="refreshSummary()">
+        </div>
+        <div class="form-group">
+          <label>Shares</label>
+          <input type="number" id="tm-shares" value="10" min="1" oninput="refreshSummary()">
+        </div>
       </div>
 
       <div class="trade-summary">
-        <div class="trade-row"><span class="label">Price per share</span><span class="value" id="tm-price">—</span></div>
+        <div class="trade-row"><span class="label">Price per share</span><span class="value" id="tm-price-disp">—</span></div>
         <div class="trade-row"><span class="label">Subtotal</span><span class="value" id="tm-subtotal">—</span></div>
         <div class="trade-row"><span class="label">Platform fee (5%)</span><span class="value" id="tm-fee" style="color:var(--yellow);">—</span></div>
         <div class="trade-row"><span class="label">Your credits</span><span class="value" id="tm-balance">—</span></div>
         <div class="trade-row total"><span class="label">Total cost</span><span class="value" id="tm-total">—</span></div>
       </div>
 
+      <p style="font-size:0.72rem;color:var(--text-3);margin-top:0.75rem;line-height:1.5;">
+        This is a limit order. It will match immediately if a crossing order exists, otherwise it rests in the order book.
+      </p>
+
       <div id="tm-err" class="hidden" style="margin-top:0.75rem;"></div>
 
       <div class="modal-feet">
         <button class="btn btn-secondary" id="tm-cancel">Cancel</button>
-        <button class="btn btn-primary"   id="tm-confirm">Place Trade</button>
+        <button class="btn btn-primary"   id="tm-confirm">Place Order</button>
       </div>
     </div>
   </div>
@@ -111,12 +117,12 @@
   <!-- Settings Modal -->
   <div class="modal-bg hidden" id="settings-modal">
     <div class="modal" style="max-width:360px;">
-      <h3 class="modal-title">⚙️ Settings</h3>
+      <h3 class="modal-title">Settings</h3>
 
       <div class="form-group">
         <label>Odds Display Format</label>
         <div class="odds-picker" id="odds-picker">
-          <button class="odds-opt active" data-fmt="cents">Cents (¢)</button>
+          <button class="odds-opt active" data-fmt="cents">Cents (c)</button>
           <button class="odds-opt" data-fmt="pct">Percentage (%)</button>
           <button class="odds-opt" data-fmt="decimal">Decimal</button>
           <button class="odds-opt" data-fmt="american">American (+/-)</button>
@@ -124,10 +130,10 @@
       </div>
 
       <div style="background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);padding:0.875rem;margin-top:0.25rem;">
-        <div style="font-size:0.75rem;color:var(--text-3);margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Preview (50¢ event)</div>
+        <div style="font-size:0.75rem;color:var(--text-3);margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Preview (50c event)</div>
         <div style="display:flex;gap:0.5rem;">
-          <span class="price-btn price-yes" style="cursor:default;padding:0.4rem 0.75rem;font-size:0.8rem;" id="preview-yes">YES 50¢</span>
-          <span class="price-btn price-no"  style="cursor:default;padding:0.4rem 0.75rem;font-size:0.8rem;" id="preview-no">NO 50¢</span>
+          <span class="price-btn price-yes" style="cursor:default;padding:0.4rem 0.75rem;font-size:0.8rem;" id="preview-yes">YES 50c</span>
+          <span class="price-btn price-no"  style="cursor:default;padding:0.4rem 0.75rem;font-size:0.8rem;" id="preview-no">NO 50c</span>
         </div>
       </div>
 

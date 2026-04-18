@@ -26,24 +26,23 @@
     <aside class="admin-sidebar">
       <div class="sidebar-label">Management</div>
       <button class="sidebar-btn active" data-sec="markets">
-        <span class="sidebar-icon">📈</span> Markets
+        <span class="sidebar-icon">Mkts</span> Markets
       </button>
       <button class="sidebar-btn" data-sec="users">
-        <span class="sidebar-icon">👥</span> Users
+        <span class="sidebar-icon">Usrs</span> Users
       </button>
       <button class="sidebar-btn" data-sec="profit">
-        <span class="sidebar-icon">💰</span> Profit
+        <span class="sidebar-icon">$</span> Profit
       </button>
     </aside>
 
     <!-- Main -->
     <main class="admin-main">
 
-      <!-- ── Markets ──────────────────────────────────────────── -->
+      <!-- Markets -->
       <div class="admin-section active" id="sec-markets">
         <div class="page-title">Market Management</div>
 
-        <!-- Create -->
         <div class="panel">
           <div class="panel-title">Create New Market</div>
           <div class="form-group">
@@ -52,7 +51,7 @@
           </div>
           <div class="form-group">
             <label>Description <span style="color:var(--text-3);font-weight:400;">(optional)</span></label>
-            <textarea id="mk-desc" placeholder="Add context about this market…"></textarea>
+            <textarea id="mk-desc" placeholder="Add context about this market..."></textarea>
           </div>
           <div class="form-row">
             <div class="form-group">
@@ -64,7 +63,7 @@
               </select>
             </div>
             <div class="form-group">
-              <label>Starting YES price (¢)</label>
+              <label>Starting YES price (c)</label>
               <input type="number" id="mk-yes" value="50" min="1" max="99">
             </div>
           </div>
@@ -72,18 +71,16 @@
           <button class="btn btn-primary" id="mk-create-btn">Create Market</button>
         </div>
 
-        <!-- List -->
         <div class="panel">
           <div class="panel-title">All Markets</div>
-          <div id="markets-table"><p style="color:var(--text-3);font-size:0.85rem;">Loading…</p></div>
+          <div id="markets-table"><p style="color:var(--text-3);font-size:0.85rem;">Loading...</p></div>
         </div>
       </div>
 
-      <!-- ── Users ────────────────────────────────────────────── -->
+      <!-- Users -->
       <div class="admin-section" id="sec-users">
         <div class="page-title">User Management</div>
 
-        <!-- Create -->
         <div class="panel">
           <div class="panel-title">Create New User</div>
           <div class="form-row">
@@ -104,25 +101,23 @@
           <button class="btn btn-primary" id="u-create-btn">Create User</button>
         </div>
 
-        <!-- List -->
         <div class="panel">
           <div class="panel-title">All Users</div>
-          <div id="users-table"><p style="color:var(--text-3);font-size:0.85rem;">Loading…</p></div>
+          <div id="users-table"><p style="color:var(--text-3);font-size:0.85rem;">Loading...</p></div>
         </div>
       </div>
 
-      <!-- ── Profit ────────────────────────────────────────────── -->
+      <!-- Profit -->
       <div class="admin-section" id="sec-profit">
         <div class="page-title">Profit &amp; Fees</div>
 
-        <!-- Summary cards -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.375rem;">
           <div class="panel" style="margin-bottom:0;">
             <div style="font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.5rem;">Total Fees Collected</div>
             <div id="profit-total" style="font-size:1.75rem;font-weight:800;color:var(--green);">—</div>
           </div>
           <div class="panel" style="margin-bottom:0;">
-            <div style="font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.5rem;">Total Trades</div>
+            <div style="font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.5rem;">Total Orders</div>
             <div id="profit-trades" style="font-size:1.75rem;font-weight:800;color:var(--text);">—</div>
           </div>
           <div class="panel" style="margin-bottom:0;">
@@ -131,17 +126,16 @@
           </div>
         </div>
 
-        <!-- Recent trades -->
         <div class="panel">
-          <div class="panel-title">Recent Trades &amp; Fees (last 100)</div>
-          <div id="profit-table"><p style="color:var(--text-3);font-size:0.85rem;">Loading…</p></div>
+          <div class="panel-title">Recent Orders &amp; Fees (last 100)</div>
+          <div id="profit-table"><p style="color:var(--text-3);font-size:0.85rem;">Loading...</p></div>
         </div>
       </div>
 
     </main>
   </div>
 
-  <!-- ── Edit Market Modal ──────────────────────────────────── -->
+  <!-- Edit Market Modal -->
   <div class="modal-bg hidden" id="edit-mkt-modal">
     <div class="modal">
       <h3 class="modal-title">Edit Market</h3>
@@ -156,7 +150,7 @@
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>YES price (¢)</label>
+          <label>YES price (c)</label>
           <input type="number" id="em-yes" min="1" max="99">
         </div>
         <div class="form-group">
@@ -174,18 +168,18 @@
     </div>
   </div>
 
-  <!-- ── Settle Market Modal ───────────────────────────────── -->
+  <!-- Settle Market Modal -->
   <div class="modal-bg hidden" id="settle-modal">
     <div class="modal">
       <h3 class="modal-title">Settle Market</h3>
       <p id="settle-mkt-name" style="font-size:0.875rem;color:var(--text-2);margin-bottom:0.75rem;line-height:1.5;"></p>
       <p style="font-size:0.8rem;color:var(--text-3);margin-bottom:1.25rem;">
-        Winners receive $1.00 per share. This cannot be undone.
+        Winners receive $1.00 per share. Open orders are refunded. This cannot be undone.
       </p>
       <input type="hidden" id="settle-id">
       <div class="outcome-btns">
-        <button class="outcome-yes" onclick="doSettle('yes')">✓ YES wins</button>
-        <button class="outcome-no"  onclick="doSettle('no')">✗ NO wins</button>
+        <button class="outcome-yes" onclick="doSettle('yes')">YES wins</button>
+        <button class="outcome-no"  onclick="doSettle('no')">NO wins</button>
       </div>
       <div class="modal-feet">
         <button class="btn btn-secondary" onclick="closeModal('settle-modal')">Cancel</button>
@@ -193,7 +187,7 @@
     </div>
   </div>
 
-  <!-- ── Edit User Modal ───────────────────────────────────── -->
+  <!-- Edit User Modal -->
   <div class="modal-bg hidden" id="edit-user-modal">
     <div class="modal">
       <h3 class="modal-title">Edit User</h3>
@@ -208,7 +202,7 @@
       </div>
       <div class="form-group">
         <label>New Password <span style="color:var(--text-3);font-weight:400;">(leave blank to keep current)</span></label>
-        <input type="password" id="eu-pass" placeholder="New password…">
+        <input type="password" id="eu-pass" placeholder="New password...">
       </div>
       <div id="eu-msg"></div>
       <div class="modal-feet">
