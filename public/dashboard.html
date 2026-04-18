@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PredictIt — Markets</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="page-body">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="nav-logo">Predict<span class="logo-accent">It</span></span>
+    <div class="nav-right">
+      <div class="credits-pill">
+        <span class="credits-label">Credits</span>
+        <span class="credits-value" id="credits-val">—</span>
+      </div>
+      <span class="nav-username" id="nav-user"></span>
+      <button class="btn btn-secondary" style="padding:0.35rem 0.8rem;font-size:0.8rem;" id="logout-btn">Sign out</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main-wrap">
+
+    <!-- Category tabs -->
+    <div class="cat-tabs">
+      <button class="cat-tab active" data-cat="all">All Markets</button>
+      <button class="cat-tab" data-cat="sports">Sports</button>
+      <button class="cat-tab" data-cat="school">School</button>
+      <button class="cat-tab" data-cat="mention">Mention Market</button>
+    </div>
+
+    <!-- Sports -->
+    <div class="mkt-section" id="sec-sports">
+      <div class="section-head">
+        <span class="section-name">Sports</span>
+        <span class="section-desc">Bet on sporting events and outcomes</span>
+      </div>
+      <div class="mkt-grid" id="grid-sports"></div>
+    </div>
+
+    <!-- School -->
+    <div class="mkt-section" id="sec-school">
+      <div class="section-head">
+        <span class="section-name">School</span>
+        <span class="section-desc">Markets on school-related events</span>
+      </div>
+      <div class="mkt-grid" id="grid-school"></div>
+    </div>
+
+    <!-- Mention Market -->
+    <div class="mkt-section" id="sec-mention">
+      <div class="section-head">
+        <span class="section-name">Mention Market</span>
+        <span class="section-desc">Who's getting talked about?</span>
+      </div>
+      <div class="mkt-grid" id="grid-mention"></div>
+    </div>
+
+  </div>
+
+  <!-- Trade Modal -->
+  <div class="modal-bg hidden" id="trade-modal">
+    <div class="modal">
+      <h3 class="modal-title" id="tm-title"></h3>
+      <p id="tm-desc" style="font-size:0.82rem;color:var(--text-2);margin-bottom:1.125rem;line-height:1.55;"></p>
+
+      <div class="trade-pick" id="tm-pick">
+        <button class="price-btn price-yes selected" id="tm-yes" onclick="setPos('yes')">YES —¢</button>
+        <button class="price-btn price-no"            id="tm-no"  onclick="setPos('no')">NO —¢</button>
+      </div>
+
+      <div class="form-group">
+        <label>Shares</label>
+        <input type="number" id="tm-shares" value="10" min="1" oninput="refreshSummary()">
+      </div>
+
+      <div class="trade-summary">
+        <div class="trade-row"><span class="label">Price per share</span><span class="value" id="tm-price">—</span></div>
+        <div class="trade-row"><span class="label">Your credits</span><span class="value" id="tm-balance">—</span></div>
+        <div class="trade-row total"><span class="label">Total cost</span><span class="value" id="tm-total">—</span></div>
+      </div>
+
+      <div id="tm-err" class="hidden" style="margin-top:0.75rem;"></div>
+
+      <div class="modal-feet">
+        <button class="btn btn-secondary" id="tm-cancel">Cancel</button>
+        <button class="btn btn-primary"   id="tm-confirm">Place Trade</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+market.db
+.claude/settings.local.json
+npm-debug.log*
+*.log
